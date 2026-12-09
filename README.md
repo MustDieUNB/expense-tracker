@@ -19,6 +19,11 @@ uvicorn backend.main:app --reload
 ```
 Для запуска в контейнере выполните `docker compose up --build` и откройте порт `8000` в браузере.
 
+## Доступ по ссылке
+```bash
+https://expense-tracker-her9.onrender.com/index.html
+```
+
 ## Тестовый вход
 * **Логин:** `demo@example.ru`
 * **Пароль:** `demo1234`
