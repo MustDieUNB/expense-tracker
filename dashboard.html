@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Дневник трат — Обзор</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233a86ff'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='bold' font-size='36' fill='white'%3E%E2%82%BD%3C/text%3E%3C/svg%3E">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header class="top-bar">
+        <div class="container top-bar-inner">
+            <a href="dashboard.html" class="brand">
+                <svg class="brand-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3a86ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
+                <span>Дневник трат</span>
+            </a>
+            <nav class="nav-links">
+                <a href="dashboard.html" class="active">Обзор</a>
+                <a href="transactions.html">История</a>
+                <a href="add.html">Добавить</a>
+            </nav>
+            <div class="top-actions">
+                <button type="button" id="themeToggle" class="btn btn-secondary btn-sm">Кремовая тема</button>
+                <button type="button" id="logoutBtn" class="btn btn-secondary btn-sm">Выйти</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="summary-grid">
+            <div class="card">
+                <div class="card-header" style="margin-bottom: 6px;">
+                    <span class="subtitle">Текущий баланс</span>
+                    <div class="currency-switch" role="group" aria-label="Валюта баланса">
+                        <button type="button" class="currency-btn active" data-currency="RUB">₽</button>
+                        <button type="button" class="currency-btn" data-currency="USD">$</button>
+                        <button type="button" class="currency-btn" data-currency="EUR">€</button>
+                    </div>
+                </div>
+                <div id="balanceAmount" class="stat-value">0,00 ₽</div>
+                <div id="currencyRate" class="text-muted">Загрузка курса...</div>
+            </div>
+            <div class="card">
+                <div class="subtitle">Доходы</div>
+                <div id="incomeAmount" class="stat-value income-text">+0,00 ₽</div>
+                <div class="text-muted">Всего поступлений</div>
+            </div>
+            <div class="card">
+                <div class="subtitle">Расходы</div>
+                <div id="expenseAmount" class="stat-value expense-text">−0,00 ₽</div>
+                <div class="text-muted">Всего трат</div>
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="card-header">
+                <h2>Структура по категориям</h2>
+                <div class="chart-controls">
+                    <div class="type-tabs" style="margin-bottom: 0;">
+                        <button type="button" class="type-tab active" data-chart-type="expense">Расходы</button>
+                        <button type="button" class="type-tab" data-chart-type="income">Доходы</button>
+                    </div>
+                    <div class="chart-pager">
+                        <button type="button" id="prevChartBtn" class="btn btn-secondary btn-sm" aria-label="Предыдущий график">←</button>
+                        <span id="chartViewLabel" class="text-muted">Кольцевая</span>
+                        <button type="button" id="nextChartBtn" class="btn btn-secondary btn-sm" aria-label="Следующий график">→</button>
+                    </div>
+                </div>
+            </div>
+            <div id="donutChart"></div>
+        </section>
+
+        <section class="card">
+            <div class="card-header">
+                <h2>Последние операции</h2>
+                <a href="transactions.html" class="link-btn">Все записи →</a>
+            </div>
+            <div id="recentTxList" class="tx-list"></div>
+            <a href="add.html" class="btn btn-primary btn-block">Добавить операцию</a>
+        </section>
+    </main>
+
+    <script src="js/app.js"></script>
+</body>
+</html>

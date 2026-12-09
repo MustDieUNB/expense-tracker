@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Дневник трат — Вход и регистрация</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233a86ff'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='bold' font-size='36' fill='white'%3E%E2%82%BD%3C/text%3E%3C/svg%3E">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="auth-page">
+    <header class="top-bar">
+        <div class="container top-bar-inner">
+            <div class="brand">
+                <svg class="brand-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3a86ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
+                <span>Дневник трат</span>
+            </div>
+            <button type="button" id="themeToggle" class="btn btn-secondary btn-sm">Светлая тема</button>
+        </div>
+    </header>
+
+    <main class="container auth-container">
+        <section class="card auth-card">
+            <div class="auth-tabs" role="tablist">
+                <button type="button" class="auth-tab active" data-tab="login">Вход</button>
+                <button type="button" class="auth-tab" data-tab="register">Регистрация</button>
+            </div>
+
+            <div id="authAlert" class="alert hidden"></div>
+
+            <form id="loginForm" class="auth-form">
+                <h1>С возвращением</h1>
+                <p class="subtitle">Управляйте доходами и расходами в одном месте</p>
+
+                <div class="form-group">
+                    <label for="loginEmail">Электронная почта</label>
+                    <input type="email" id="loginEmail" placeholder="demo@example.ru" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="loginPassword">Пароль</label>
+                    <input type="password" id="loginPassword" placeholder="Введите пароль" required>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block">Войти</button>
+                <button type="button" id="demoFillBtn" class="btn btn-secondary btn-block">Заполнить демо-доступ</button>
+            </form>
+
+            <form id="registerForm" class="auth-form hidden">
+                <h1>Создать аккаунт</h1>
+                <p class="subtitle">Заведите личный дневник бюджета за минуту</p>
+
+                <div class="form-group">
+                    <label for="regName">Ваше имя</label>
+                    <input type="text" id="regName" placeholder="Например, Даниил" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="regEmail">Электронная почта</label>
+                    <input type="email" id="regEmail" placeholder="name@example.ru" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="regPassword">Пароль (минимум 6 символов)</label>
+                    <input type="password" id="regPassword" minlength="6" placeholder="Придумайте пароль" required>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block">Зарегистрироваться</button>
+            </form>
+        </section>
+    </main>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
