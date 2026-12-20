@@ -1,5 +1,6 @@
 import hashlib
 import os
+import secrets
 import sqlite3
 from datetime import date, timedelta
 
@@ -10,15 +11,34 @@ def get_db():
     os.makedirs(os.path.dirname(DB_PATH) or ".", exist_ok=True)
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys = ON")
     return conn
 
 
 def hash_password(password: str) -> str:
-    return hashlib.sha256(password.encode("utf-8")).hexdigest()
+    salt = secrets.token_bytes(16)
+    dk = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, 260000)
+    return f"pbkdf2_sha256$260000${salt.hex()}${dk.hex()}"
 
 
 def verify_password(password: str, password_hash: str) -> bool:
-    return hash_password(password) == password_hash
+    if not password_hash:
+        return False
+    if password_hash.startswith("pbkdf2_sha256$"):
+        parts = password_hash.split("$")
+        if len(parts) != 4:
+            return False
+        _, iter_str, salt_hex, hash_hex = parts
+        try:
+            iterations = int(iter_str)
+            salt = bytes.fromhex(salt_hex)
+            expected = bytes.fromhex(hash_hex)
+        except ValueError:
+            return False
+        dk = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, iterations)
+        return secrets.compare_digest(dk, expected)
+    legacy = hashlib.sha256(password.encode("utf-8")).hexdigest()
+    return secrets.compare_digest(legacy, password_hash)
 
 
 def _ensure_column(cursor, table: str, column: str, definition: str):
@@ -28,33 +48,30 @@ def _ensure_column(cursor, table: str, column: str, definition: str):
         cursor.execute(f"ALTER TABLE {table} ADD COLUMN {column} {definition}")
 
 
-def seed_default_categories(cursor, user_id: int):
-    cursor.execute("SELECT COUNT(*) FROM categories WHERE user_id = ?", (user_id,))
-    if cursor.fetchone()[0] > 0:
+def seed_default_data(conn_or_cur, user_id: int):
+    cur = conn_or_cur.cursor() if hasattr(conn_or_cur, "cursor") else conn_or_cur
+    cur.execute("SELECT COUNT(*) AS cnt FROM categories WHERE user_id = ?", (user_id,))
+    row = cur.fetchone()
+    count = row["cnt"] if isinstance(row, sqlite3.Row) else row[0]
+    if count > 0:
         return
 
     defaults = [
-        ("Продукты", "expense", "#3a86ff"),
-        ("Транспорт", "expense", "#f59e0b"),
-        ("Кафе и рестораны", "expense", "#ec4899"),
-        ("Жильё и связь", "expense", "#8b5cf6"),
-        ("Зарплата", "income", "#10b981"),
-        ("Фриланс", "income", "#06b6d4"),
-        ("Подарки", "income", "#84cc16"),
+        ("Продукты", "expense", "#3a86ff", 25000.0),
+        ("Транспорт", "expense", "#f59e0b", 5000.0),
+        ("Кафе и рестораны", "expense", "#ec4899", 8000.0),
+        ("Жильё и связь", "expense", "#8b5cf6", 35000.0),
+        ("Зарплата", "income", "#10b981", None),
+        ("Фриланс", "income", "#06b6d4", None),
+        ("Подарки", "income", "#84cc16", None),
     ]
-    cursor.executemany(
-        "INSERT INTO categories (user_id, name, type, color) VALUES (?, ?, ?, ?)",
-        [(user_id, name, c_type, color) for name, c_type, color in defaults],
+    cur.executemany(
+        "INSERT INTO categories (user_id, name, type, color, monthly_limit) VALUES (?, ?, ?, ?, ?)",
+        [(user_id, name, c_type, color, limit) for name, c_type, color, limit in defaults],
     )
 
 
-def seed_default_data(db_or_cursor, user_id: int):
-    if isinstance(db_or_cursor, sqlite3.Connection):
-        cur = db_or_cursor.cursor()
-        seed_default_categories(cur, user_id)
-        db_or_cursor.commit()
-    else:
-        seed_default_categories(db_or_cursor, user_id)
+seed_default_categories = seed_default_data
 
 
 def init_db():
@@ -67,7 +84,8 @@ def init_db():
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             name TEXT NOT NULL DEFAULT 'Пользователь',
             email TEXT UNIQUE NOT NULL,
-            password_hash TEXT NOT NULL
+            password_hash TEXT NOT NULL,
+            token_version INTEGER NOT NULL DEFAULT 1
         )
         """
     )
@@ -80,7 +98,8 @@ def init_db():
             name TEXT NOT NULL,
             type TEXT NOT NULL DEFAULT 'expense',
             color TEXT NOT NULL DEFAULT '#3a86ff',
-            FOREIGN KEY (user_id) REFERENCES users(id)
+            monthly_limit REAL DEFAULT NULL,
+            FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
         )
         """
     )
@@ -95,14 +114,16 @@ def init_db():
             amount REAL NOT NULL,
             date TEXT NOT NULL,
             comment TEXT DEFAULT '',
-            FOREIGN KEY (user_id) REFERENCES users(id),
-            FOREIGN KEY (category_id) REFERENCES categories(id)
+            FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+            FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE RESTRICT
         )
         """
     )
 
     _ensure_column(cur, "users", "name", "TEXT NOT NULL DEFAULT 'Пользователь'")
+    _ensure_column(cur, "users", "token_version", "INTEGER NOT NULL DEFAULT 1")
     _ensure_column(cur, "categories", "type", "TEXT NOT NULL DEFAULT 'expense'")
+    _ensure_column(cur, "categories", "monthly_limit", "REAL DEFAULT NULL")
     _ensure_column(cur, "transactions", "type", "TEXT NOT NULL DEFAULT 'expense'")
 
     demo_email = "demo@example.ru"
@@ -111,11 +132,11 @@ def init_db():
 
     if not row:
         cur.execute(
-            "INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)",
+            "INSERT INTO users (name, email, password_hash, token_version) VALUES (?, ?, ?, 1)",
             ("Демо Пользователь", demo_email, hash_password("demo1234")),
         )
         demo_id = cur.lastrowid
-        seed_default_categories(cur, demo_id)
+        seed_default_data(cur, demo_id)
 
         cur.execute("SELECT id, name, type FROM categories WHERE user_id = ?", (demo_id,))
         cats = {(r["name"], r["type"]): r["id"] for r in cur.fetchall()}
@@ -137,7 +158,7 @@ def init_db():
             sample_tx,
         )
     else:
-        seed_default_categories(cur, row["id"])
+        seed_default_data(cur, row["id"])
 
     conn.commit()
     conn.close()

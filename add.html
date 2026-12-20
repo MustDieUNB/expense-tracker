@@ -4,14 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Дневник трат — Добавить операцию</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233a86ff'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='bold' font-size='36' fill='white'%3E%E2%82%BD%3C/text%3E%3C/svg%3E">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%233a86ff'/><text x='50%' y='54%' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='bold' font-size='36' fill='white'>₽</text></svg>">
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
     <header class="top-bar">
         <div class="container top-bar-inner">
             <a href="dashboard.html" class="brand">
-                <svg class="brand-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3a86ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3a86ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
                 <span>Дневник трат</span>
             </a>
             <nav class="nav-links">
@@ -57,10 +57,10 @@
 
                 <div class="form-group">
                     <label for="txComment">Комментарий</label>
-                    <input type="text" id="txComment" placeholder="Необязательное описание">
+                    <input type="text" id="txComment" maxlength="300" placeholder="Необязательно">
                 </div>
 
-                <button type="submit" class="btn btn-primary btn-block">Сохранить операцию</button>
+                <button type="submit" id="saveTxBtn" class="btn btn-primary btn-block">Сохранить операцию</button>
             </form>
         </section>
 
@@ -80,7 +80,12 @@
 
                 <div class="form-group">
                     <label for="catName">Название категории</label>
-                    <input type="text" id="catName" placeholder="Например, Подписки или Премия" required>
+                    <input type="text" id="catName" maxlength="60" placeholder="Например: Здоровье или Подработка" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="catLimit">Месячный лимит расхода (₽, необязательно)</label>
+                    <input type="number" id="catLimit" step="1" min="1" placeholder="Например: 15000">
                 </div>
 
                 <div class="form-group">
@@ -88,8 +93,16 @@
                     <input type="color" id="catColor" value="#3a86ff">
                 </div>
 
-                <button type="submit" class="btn btn-secondary btn-block">Добавить категорию</button>
+                <button type="submit" id="saveCatBtn" class="btn btn-secondary btn-block">Добавить категорию</button>
             </form>
+        </section>
+
+        <section class="card">
+            <div class="card-header">
+                <h2>Управление категориями</h2>
+                <span class="subtitle">Редактирование, лимиты и удаление</span>
+            </div>
+            <div id="categoriesManageList" class="tx-list"></div>
         </section>
     </main>
 

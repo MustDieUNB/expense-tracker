@@ -1,12 +1,12 @@
 services:
   web:
     build: .
-    container_name: expense-tracker
     ports:
       - "8000:8000"
-    volumes:
-      - ./data:/app/data
+    env_file:
+      - .env
     environment:
       - DB_PATH=/app/data/expenses.db
-      - SECRET_KEY=change-this-secret-key-in-production
+    volumes:
+      - ./data:/app/data
     restart: unless-stopped

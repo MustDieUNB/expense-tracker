@@ -4,14 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Дневник трат — Обзор</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233a86ff'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='bold' font-size='36' fill='white'%3E%E2%82%BD%3C/text%3E%3C/svg%3E">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%233a86ff'/><text x='50%' y='54%' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='bold' font-size='36' fill='white'>₽</text></svg>">
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
     <header class="top-bar">
         <div class="container top-bar-inner">
             <a href="dashboard.html" class="brand">
-                <svg class="brand-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3a86ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3a86ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
                 <span>Дневник трат</span>
             </a>
             <nav class="nav-links">
@@ -27,43 +27,45 @@
     </header>
 
     <main class="container">
+        <div id="dashboardAlert" class="alert hidden"></div>
+
         <section class="summary-grid">
-            <div class="card">
-                <div class="card-header" style="margin-bottom: 6px;">
+            <article class="card">
+                <div class="card-header-compact">
                     <span class="subtitle">Текущий баланс</span>
-                    <div class="currency-switch" role="group" aria-label="Валюта баланса">
+                    <div class="currency-switch" id="currencySwitch" role="group" aria-label="Валюта отображения">
                         <button type="button" class="currency-btn active" data-currency="RUB">₽</button>
                         <button type="button" class="currency-btn" data-currency="USD">$</button>
                         <button type="button" class="currency-btn" data-currency="EUR">€</button>
                     </div>
                 </div>
                 <div id="balanceAmount" class="stat-value">0,00 ₽</div>
-                <div id="currencyRate" class="text-muted">Загрузка курса...</div>
-            </div>
-            <div class="card">
-                <div class="subtitle">Доходы</div>
+                <div id="currencyRate" class="text-muted">Загрузка курса валют...</div>
+            </article>
+            <article class="card">
+                <div class="subtitle">Всего доходов <span id="incomeCurrencyNote">(в ₽)</span></div>
                 <div id="incomeAmount" class="stat-value income-text">+0,00 ₽</div>
-                <div class="text-muted">Всего поступлений</div>
-            </div>
-            <div class="card">
-                <div class="subtitle">Расходы</div>
+                <div class="text-muted">За всё время</div>
+            </article>
+            <article class="card">
+                <div class="subtitle">Всего расходов <span id="expenseCurrencyNote">(в ₽)</span></div>
                 <div id="expenseAmount" class="stat-value expense-text">−0,00 ₽</div>
-                <div class="text-muted">Всего трат</div>
-            </div>
+                <div class="text-muted">За всё время</div>
+            </article>
         </section>
 
         <section class="card">
             <div class="card-header">
                 <h2>Структура по категориям</h2>
                 <div class="chart-controls">
-                    <div class="type-tabs" style="margin-bottom: 0;">
+                    <div class="type-tabs" style="margin-bottom:0;">
                         <button type="button" class="type-tab active" data-chart-type="expense">Расходы</button>
                         <button type="button" class="type-tab" data-chart-type="income">Доходы</button>
                     </div>
-                    <div class="chart-pager">
-                        <button type="button" id="prevChartBtn" class="btn btn-secondary btn-sm" aria-label="Предыдущий график">←</button>
-                        <span id="chartViewLabel" class="text-muted">Кольцевая</span>
-                        <button type="button" id="nextChartBtn" class="btn btn-secondary btn-sm" aria-label="Следующий график">→</button>
+                    <div class="chart-nav">
+                        <button type="button" id="prevChartBtn" class="btn btn-secondary btn-sm" aria-label="Предыдущий вид">←</button>
+                        <span id="chartViewLabel" class="chart-view-label">Кольцевая</span>
+                        <button type="button" id="nextChartBtn" class="btn btn-secondary btn-sm" aria-label="Следующий вид">→</button>
                     </div>
                 </div>
             </div>
@@ -72,11 +74,40 @@
 
         <section class="card">
             <div class="card-header">
+                <h2>Месячные лимиты расходов</h2>
+                <span id="currentMonthLabel" class="subtitle">Текущий месяц</span>
+            </div>
+            <div id="limitsContainer" class="progress-list"></div>
+        </section>
+
+        <section class="card">
+            <div class="card-header">
                 <h2>Последние операции</h2>
                 <a href="transactions.html" class="link-btn">Все записи →</a>
             </div>
             <div id="recentTxList" class="tx-list"></div>
-            <a href="add.html" class="btn btn-primary btn-block">Добавить операцию</a>
+            <a href="add.html" class="btn btn-primary btn-block">+ Добавить операцию</a>
+        </section>
+
+        <section class="card">
+            <div class="card-header">
+                <h2>Безопасность аккаунта</h2>
+                <span id="userEmailLabel" class="subtitle"></span>
+            </div>
+            <div id="passwordAlert" class="alert hidden"></div>
+            <form id="changePasswordForm" class="inline-form-grid">
+                <div class="form-group">
+                    <label for="oldPassword">Текущий пароль</label>
+                    <input type="password" id="oldPassword" placeholder="Введите текущий пароль" required>
+                </div>
+                <div class="form-group">
+                    <label for="newPassword">Новый пароль (минимум 6 символов)</label>
+                    <input type="password" id="newPassword" minlength="6" placeholder="Введите новый пароль" required>
+                </div>
+                <div class="form-group" style="justify-content: flex-end;">
+                    <button type="submit" class="btn btn-secondary btn-block">Сменить пароль</button>
+                </div>
+            </form>
         </section>
     </main>
 

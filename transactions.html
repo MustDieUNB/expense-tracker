@@ -4,14 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Дневник трат — История операций</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233a86ff'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='bold' font-size='36' fill='white'%3E%E2%82%BD%3C/text%3E%3C/svg%3E">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%233a86ff'/><text x='50%' y='54%' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='bold' font-size='36' fill='white'>₽</text></svg>">
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
     <header class="top-bar">
         <div class="container top-bar-inner">
             <a href="dashboard.html" class="brand">
-                <svg class="brand-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3a86ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3a86ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
                 <span>Дневник трат</span>
             </a>
             <nav class="nav-links">
@@ -30,8 +30,13 @@
         <section class="card">
             <div class="card-header">
                 <h1>История операций</h1>
-                <a href="add.html" class="btn btn-primary btn-sm">+ Новая запись</a>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button type="button" id="exportCsvBtn" class="btn btn-secondary btn-sm">Экспорт CSV</button>
+                    <a href="add.html" class="btn btn-primary btn-sm">+ Новая запись</a>
+                </div>
             </div>
+
+            <div id="historyAlert" class="alert hidden"></div>
 
             <div class="filters-grid">
                 <div class="form-group">
@@ -51,24 +56,54 @@
                 </div>
 
                 <div class="form-group">
+                    <label for="filterDateFrom">Дата от</label>
+                    <input type="date" id="filterDateFrom">
+                </div>
+
+                <div class="form-group">
+                    <label for="filterDateTo">Дата до</label>
+                    <input type="date" id="filterDateTo">
+                </div>
+
+                <div class="form-group">
                     <label for="sortOrder">Сортировка</label>
                     <select id="sortOrder">
-                        <option value="date_desc">По дате (сначала новые)</option>
-                        <option value="date_asc">По дате (сначала старые)</option>
-                        <option value="amount_desc">По сумме (по убыванию)</option>
-                        <option value="amount_asc">По сумме (по возрастанию)</option>
+                        <option value="date_desc">Сначала новые</option>
+                        <option value="date_asc">Сначала старые</option>
+                        <option value="amount_desc">Сумма: по убыванию</option>
+                        <option value="amount_asc">Сумма: по возрастанию</option>
                     </select>
                 </div>
 
                 <div class="form-group">
                     <label for="searchInput">Поиск по комментарию</label>
-                    <input type="text" id="searchInput" placeholder="Например, супермаркет или зарплата">
+                    <input type="text" id="searchInput" placeholder="Например: супермаркет...">
                 </div>
             </div>
+
+            <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px;">
+                <button type="button" id="resetFiltersBtn" class="btn btn-secondary btn-sm">Сбросить фильтры</button>
+            </div>
+
+            <div id="txList" class="tx-list"></div>
+
+            <button type="button" id="loadMoreBtn" class="btn btn-secondary btn-block hidden">Показать ещё</button>
         </section>
 
         <section class="card">
-            <div id="txList" class="tx-list"></div>
+            <div class="card-header">
+                <h2>Импорт журнала из CSV</h2>
+                <span class="subtitle">Формат колонок: date, type, category, amount, comment</span>
+            </div>
+            <form id="importCsvForm" class="inline-form-grid">
+                <div class="form-group">
+                    <label for="csvFileInput">Выберите CSV-файл (UTF-8)</label>
+                    <input type="file" id="csvFileInput" accept=".csv,text/csv" required>
+                </div>
+                <div class="form-group" style="justify-content: flex-end;">
+                    <button type="submit" class="btn btn-primary btn-block">Импортировать записи</button>
+                </div>
+            </form>
         </section>
     </main>
 
